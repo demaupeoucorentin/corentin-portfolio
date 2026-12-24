@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Corentin's world</title>
+<meta name="description" content="Everything Corentin de Maupeou has made, dug up year by year.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Monocraft;src:url(monocraft.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#1b1b1b;color:#fff;font:15px/1.6 Monocraft,"Courier New",monospace;text-shadow:2px 2px #0009;overflow-x:clip;-webkit-font-smoothing:none}
+canvas,section,.sign{image-rendering:pixelated}a{color:inherit}
+#title{position:relative;height:max(100svh,600px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 16px 130px;overflow:hidden;background:#8a86a0}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+h1{position:relative;margin:0;width:min(680px,94vw)}#logo{display:block;width:100%;height:auto}
+#splash{display:block;margin-top:10px;text-align:center;color:#fff;font-size:clamp(14px,2.4vw,18px)}
+#menu{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(420px,92vw)}
+.btn{display:grid;place-items:center;min-height:44px;padding:4px 8px;color:#e0e0e0;text-decoration:none;text-align:center;background:#6f6f6f var(--stone) 0 0/48px;border:2px solid #000;box-shadow:inset 2px 2px #ffffff70,inset -2px -4px #0006}
+.btn:hover,.btn:focus-visible{color:#ffffa0;background-color:#ffcf4a;background-blend-mode:multiply;outline:2px solid #fff}
+.wide{grid-column:1/-1}
+section{padding:44px 16px 52px;background:linear-gradient(var(--d),var(--d)),var(--t) 0 0/64px}
+section>*{max-width:820px;margin-inline:auto}
+h2{margin-top:0;margin-bottom:20px;font-size:26px;line-height:1.2;font-weight:400}h2 small{color:#b8b8b8;font-size:14px;margin-left:10px}
+.sign{padding:20px 22px;background:linear-gradient(#e2c48fd9,#e2c48fd9),var(--planks) 0 0/64px;border:4px solid #4a3719;box-shadow:inset 0 0 0 2px #c9a66b,0 6px #0006;color:#1a1005;text-shadow:none}.sign p{margin:0 0 12px}.sign p:last-child{margin:0}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px;text-decoration:none}
+.slot{display:grid;place-items:center;height:84px;background:#2a3a63;border:3px solid #0b1428}
+.slot canvas{width:56px;height:60px}
+.tip{padding:10px 14px;background:#14213df5;border:2px solid;border-color:#ffcf4a;outline:2px solid #0b1428}
+.tip b{display:block;font-weight:400;color:#8fd3ff}.tip.own b{color:#ffcf4a}.tip span{color:#c4c4c4}
+a.row:hover .slot,a.row:focus-visible .slot{background:#41548a}a.row:focus-visible{outline:2px solid #fff;outline-offset:4px}a.row:hover b{text-decoration:underline}
+footer{text-align:center;color:#c4c4c4}
+#hud{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:322px;text-align:center;z-index:2}
+#lvl{color:#ffcf4a;text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000;font-size:17px;line-height:1}
+#xp{height:8px;margin:3px 0 4px;background:#0b1428;border:2px solid #000}#xp i{display:block;height:100%;width:0;background:#ffcf4a;box-shadow:inset 0 -2px #c98f1c}
+#bar{display:flex;background:#000;border:2px solid #000}#bar a{flex:1;display:grid;place-items:center;height:46px;background:#2a3a63e6;border:3px solid #41548a}
+#bar a.on{outline:4px solid #fff;z-index:1}#bar canvas{width:28px;height:30px}
+button{font:inherit;text-shadow:inherit;cursor:pointer}
+#mute{position:absolute;right:0;top:-12px;min-height:28px;padding:2px 6px;font-size:12px;color:#e0e0e0;background:#000a;border:0}#mute:hover,#mute:focus-visible{color:#ffffa0;outline:2px solid #fff}
+#players{display:grid;gap:9px;margin-bottom:9px}#players iframe{display:block;width:100%;height:120px;border:2px solid #000;background:#333}
+#opts{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px 18px;color:#fff;background:linear-gradient(#000a,#000a),var(--dirt) 0 0/64px;border:2px solid #000;text-align:center;scroll-behavior:auto}#opts::backdrop{background:#000a}
+#opts h2{font-size:20px}#opts p{margin:16px 0 0;color:#c4c4c4;font-size:13px}#vols,#acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}#acts{margin:0}
+.vol{position:relative;display:block;height:44px}.vol:first-child{grid-column:1/-1}.vol span{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.vol input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;background:linear-gradient(#0009,#0009),var(--stone) 0 0/48px;border:2px solid #000;cursor:pointer}.vol input:focus-visible{outline:2px solid #fff}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:40px;background:#8d8d8d;border:2px solid #000;box-shadow:inset 2px 2px #ffffff70,inset -2px -4px #0006}.vol input::-moz-range-thumb{box-sizing:border-box;width:16px;height:40px;border-radius:0;background:#8d8d8d;border:2px solid #000;box-shadow:inset 2px 2px #ffffff70,inset -2px -4px #0006}
+@media(max-width:560px){#vols{grid-template-columns:1fr}}
+@media(max-width:560px){body{font-size:14px}.row{grid-template-columns:66px minmax(0,1fr);gap:10px}.slot{height:66px}.slot canvas{width:44px;height:47px}}
+#load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#14213d;animation:bye .35s 1.7s forwards}#load canvas{width:192px;height:120px}#load b{font-size:24px;font-weight:400;line-height:1}#load i{display:block;width:240px;height:14px;border:2px solid #fff;padding:2px}#load i::before{content:"";display:block;height:100%;background:#ffcf4a;animation:fill 1.6s steps(14) both}#load small{color:#a9b8d8;font-size:13px}
+@keyframes bye{to{opacity:0;visibility:hidden}}@keyframes fill{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){#load{display:none}html{scroll-behavior:auto}}
+</style></head><body>
+<div id="load" role="status" onclick="this.remove()"><canvas width="32" height="20" aria-hidden="true"></canvas><b>Corentin</b><i></i><small>Loading the world</small></div>
+<script>{// Loading screen: the peaks across the valley from Plateau d'Assy.
+const x=document.querySelector('#load canvas').getContext('2d'),R=(c,...a)=>{x.fillStyle=c;x.fillRect(...a)};R('#ffcf4a',24,2,4,4);for(let i=0;i<32;i++){const m=Math.max(17-Math.abs(i-12),12-Math.abs(i-23),3),s=m>7?3+i%3:0;R(i<13?'#6f86b8':'#4a5f91',i,20-m,1,m);R(i<13?'#fff':'#cfdcf5',i,20-m,1,s)}
+if(location.hash)document.getElementById('load').remove()}</script>
+<div id="title"><canvas id="scene" aria-hidden="true"></canvas>
+<h1 aria-label="Corentin"><canvas id="logo" width="296" height="60"></canvas><span id="splash">Since age 11!</span></h1>
+<nav id="menu"><a class="btn wide" href="#y2026">Things I've made</a><a class="btn wide" href="#about">About me</a><button class="btn wide" id="open" type="button">Music &amp; sounds</button><a class="btn" href="https://github.com/demaupeoucorentin">GitHub</a><a class="btn" href="https://linkedin.com/in/demaupeoucorentin">LinkedIn</a><a class="btn" href="https://www.stratusagency.io/en">Stratus</a><a class="btn" href="#email">Email</a></nav></div>
+<section id="about" style="--t:var(--dirt);--d:#0003"><div class="sign">
+<p>I'm Corentin de Maupeou. I make software, and I live in Paris. I'm from Plateau d'Assy, in the French Alps.</p>
+<p>I started programming at 11, to write Minecraft plugins. At 15 I started my first business, which generated Minecraft launchers.</p>
+<p>These days I work at Aitenders, where we use AI to read construction tenders, and organize events for AWS Startups at Station F.</p>
+<p>Keep digging: each layer is a year.</p></div></section>
+<div id="layers"></div>
+<section id="email" style="--t:var(--bedrock);--d:#0008"><footer><p>You've hit bedrock. Write to me:<br><a href="mailto:corentin@stratusagency.io">corentin@stratusagency.io</a></p><p>Not affiliated with Mojang or Microsoft. All blocks drawn by code for this page. Font: <a href="https://github.com/IdreesInc/Monocraft">Monocraft</a>.</p><p>Music: Minecraft <a href="https://c418.bandcamp.com/album/minecraft-volume-alpha">Volume Alpha</a> and <a href="https://c418.bandcamp.com/album/minecraft-volume-beta">Volume Beta</a> by C418 (Daniel Rosenfeld), streamed from his Bandcamp. Sound effects: written for this page and played by code.</p><br><br><br></footer></section>
+<dialog id="opts" aria-labelledby="ot"><h2 id="ot">Music &amp; sounds</h2><div id="players"></div><div id="vols"></div><div id="acts"><button class="btn" id="toggle" type="button">Sound: on</button><button class="btn" id="done" type="button">Done</button></div><p>Music: Minecraft <a href="https://c418.bandcamp.com/album/minecraft-volume-alpha">Volume Alpha</a> and <a href="https://c418.bandcamp.com/album/minecraft-volume-beta">Volume Beta</a> by C418 (Daniel Rosenfeld), streamed from his Bandcamp. Sound effects: written for this page and played by code.</p></dialog>
+<div id="hud"><button id="mute" type="button">Sound: on</button><div id="lvl">0</div><div id="xp"><i></i></div><nav id="bar" aria-label="Layers"></nav></div>
+<script>{
+// 16x16 blocks, drawn pixel by pixel for this page. No game asset is used.
+let s=7;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+pick=a=>a[r()*a.length|0],T={},$=i=>document.getElementById(i),
+cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},
+tex=(n,f)=>{const c=cv(16,16),x=c.getContext('2d');for(let j=0;j<16;j++)for(let i=0;i<16;i++){const k=f(i,j);if(k){x.fillStyle=k;x.fillRect(i,j,1,1)}}return T[n]=c},
+runs=(a,p)=>{let k=pick(a);return()=>k=r()<p?pick(a):k},
+edge=(i,j)=>i==0||j==0||i==15||j==15,inb=(i,j,a,b,c,d)=>i>=a&&i<=c&&j>=b&&j<=d;
+const DI=['#6b5a52','#6b5a52','#5d4d47','#5d4d47','#473a37','#8d7a6e','#7a685e','#54463f'],dirt=()=>pick(DI),
+GR=['#4f9a78','#468c6c','#5fae88','#3c7a5d','#57a481'],st=runs(['#6d7a90','#6d7a90','#627087','#7c8aa1','#57647a'],.45),
+plk=runs(['#b07a55','#bd8862','#a56f4b','#b5815b'],.35),planks=(i,j)=>j%4==3||i==((j>>2)%2?3:11)?'#7a4c33':plk(),
+pts=[[2,2],[8,1],[13,4],[4,7],[10,8],[1,12],[7,13],[13,12]],shade=pts.map(()=>110+r()*50|0),
+cob=(i,j)=>{const d=pts.map(([a,b],n)=>[Math.hypot(Math.min(Math.abs(i-a),16-Math.abs(i-a)),Math.min(Math.abs(j-b),16-Math.abs(j-b))),n]).sort((a,b)=>a[0]-b[0]);if(d[1][0]-d[0][0]<1)return'#3b455a';const v=shade[d[0][1]]+(r()*22|0)-(d[0][0]*6|0);return`rgb(${v-16},${v-4},${v+18})`},
+ore=(a,b)=>(i,j)=>[[3,3],[10,2],[6,7],[12,9],[3,11],[9,13]].some(([x,y])=>Math.abs(i-x)+Math.abs(j-y)<2)?r()<.35?b:a:st(),
+glyph=(rows,x,y)=>(i,j)=>rows[j-y]?.[i-x]=='#';
+tex('dirt',dirt);tex('grassTop',()=>pick(GR));{const d=[...Array(16)].map(()=>2+(r()*3|0));tex('grass',(i,j)=>j<=d[i]?pick(GR):j==d[i]+1?'#4d3423':dirt())}
+{const d=[...Array(16)].map(()=>3+(r()*3|0));tex('snow',(i,j)=>j<=d[i]?pick(['#fff','#f0fbfb','#e4f1f4']):st())}
+tex('stone',st);tex('cobble',cob);tex('planks',planks);
+{const c=[...Array(16)].map(()=>pick(['#6b5332','#574326','#4b3a20','#665030']));tex('log',(i,j)=>r()<.16?'#3a2c16':c[i])}
+tex('logTop',(i,j)=>{const k=Math.max(Math.abs(i-7.5),Math.abs(j-7.5))|0;return k==7?'#574326':k%2?'#927343':'#b4905a'});
+tex('leaves',()=>pick(['#d39a2c','#c2861f','#e2b04a','#a9701a','#d39a2c']));
+{const b=[[],[]].map(()=>[...Array(16)].map((_,i)=>pick(['#8e2a22','#2f4f8f','#3f7a34','#9b7a2e','#6a3a7c','#b9b09a'])));tex('books',(i,j)=>{const y=j%8;if(y==0||j==15)return planks(i,1);if(y==7)return'#3a2a14';const n=i>>1;return i%2&&(n*7+(j>>3)*3)%4==0?'#24180b':y==1&&(n+(j>>3))%3==0?'#24180b':b[j>>3][n]})}
+const face=(n,bg,fg,rows,x,y)=>tex(n,(i,j)=>edge(i,j)?bg[0]:glyph(rows,x,y)(i,j)?fg:pick(bg.slice(1))),NV=['#0d1730','#1d2d52','#21335c'],disc=(i,j)=>Math.hypot(i-7.5,j-7.5);
+face('mail',['#b9a98a','#f4ead2','#efe3c6'],'#c2452d',['############','##........##','#.#......#.#','#..#....#..#','#...####...#','#..........#','#..........#','############'],2,4);
+face('time',['#9a7b45','#e5cf9a','#dcc48b'],'#4a3719',['########','.######.','..####..','...##...','...##...','..#..#..','.#.##.#.','########'],4,4);
+face('chat',['#1f5a4b','#2f7d68','#2b7461'],'#fff',['.#########.','###########','##.##.##.##','###########','.#########.','..###......','..##.......'],2,4);
+face('pause',['#8fb7d6','#cfe6f7','#c4def2'],'#2b4a7a',Array(8).fill('###..###'),4,4);
+tex('heat',(i,j)=>edge(i,j)?'#7a2a18':i%3==0?'#8f2f1c':j==3||j==12?'#ffd08a':pick(['#f08a4b','#ea7d3e']));
+tex('wake',(i,j)=>(j+Math.round(Math.sin(i*.8)*1.5)+5)%5==0?'#cfe6ff':pick(['#2a5b8f','#2e6399']));
+tex('tune',(i,j)=>{const d=disc(i,j);return d<1.2?'#14213d':d<3?'#ffcf4a':d<7?(d|0)%2?'#1c1c26':'#2f2f40':planks(i,j)});
+tex('round',(i,j)=>{const d=disc(i,j);return edge(i,j)?NV[0]:d>5&&d<6.7?'#ffcf4a':glyph(['.##','###','.##','.##','.##','.##'],6,5)(i,j)?'#fff':pick(NV.slice(1))});
+tex('cloth',(i,j)=>(i+j)%6<3?pick(['#efe6f5','#e9dff0']):pick(['#b9a5cf','#b19cc9']));
+face('code',NV,'#8fd3ff',['..#...#.#...','.#...#...#..','#....#....#.','.#..#....#..','..#.#...#...'],2,5);
+face('key',['#a8741c','#ffcf4a','#f6c33a'],'#5a3a0c',['.###........','#...#.......','#...########','#...#...#.#.','.###....#.#.'],2,5);
+face('play',['#5a2440','#8c3b63','#85365d'],'#fff',['#....','##...','###..','####.','#####','####.','###..','##...','#....'],6,3);
+tex('painting',(i,j)=>edge(i,j)?'#5a4020':j<4+Math.abs(i-8)*.9?'#79aee6':j<7+Math.abs(i-8)*.5?'#fff':j<12?'#7a7f8c':'#4f8f35');
+tex('bedrock',()=>pick(['#3a4560','#232c42','#55617d','#161d2e','#465270','#2f3951']));
+for(const n of['dirt','stone','cobble','planks','bedrock'])document.documentElement.style.setProperty('--'+n,`url(${T[n].toDataURL()})`);
+// Inventory-style cube: top, left and right faces of a 16x16 texture.
+const cube=(top,left,right)=>{const c=cv(128,136),x=c.getContext('2d');x.imageSmoothingEnabled=false;[[top,[4,2,-4,2,64,0],0],[left,[4,2,0,4.5,0,32],.22],[right||left,[4,-2,0,4.5,64,64],.42]].forEach(([t,m,d])=>{x.setTransform(...m);x.drawImage(T[t],0,0);x.fillStyle=`rgba(0,0,0,${d})`;x.fillRect(0,0,16,16)});return c};
+const B={grass:['grassTop','grass'],log:['logTop','log'],books:['planks','books'],painting:['planks','painting']},ico=b=>cube(...(B[b]||[b,b]));
+const S='https://www.stratusagency.io/en/cases/',Y=[
+[2026,64,'dirt','#0005',[['mail','Airmails','Personalized letters to companies, on real paper. I\'m working on it now.','https://airmails.ai',1],['log','Geneora','AI agents that trace a family tree and link every fact to its source.','https://www.geneora.fr',1],['time','4680.life','A human life lasts 4,680 weeks. This shows you yours.','https://4680-life.vercel.app',1],['chat','Let Me ChatGPT That For You','For everyone who finds it easier to ask you.','https://letmechatgptthat.co',1],['pause','Unblur','A Chrome extension that puts a pause between you and endless feeds.','https://getunblur.online',1],['heat','CRC Thermique','A scheduling app for heating technicians, in production three days after the quote.',S+'crc-thermique'],['wake','Sillage','A research pipeline, and agents that open pull requests.',S+'sillage']]],
+[2025,48,'stone','#0005',[['tune','TuneMyDay','Songs made from personal stories. I stopped working on it, and it still runs.','https://www.tunemyday.fr',1],['round','1round','Interview exercises and internship offers. Since acquired by EDGE Skills.','https://www.1round.fr',1],['cloth','Veeton','New features and more languages, as the app went from companies to consumers.',S+'veeton']]],
+[2024,32,'stone','#0008',[['books','HEC Paris incubator','How startups apply and get selected, automated.',S+'hec-paris'],['code','TopDev','Found developers through their GitHub history.','',1],['key','Boonty','Crypto wallets with no seed phrase to remember.',S+'boonty']]],
+[2023,16,'cobble','#0009',[['painting','An exhibition sold as NFTs','In Chamonix, with the photographer Fabian Bodet.',S+'spar']]],
+[2020,4,'cobble','#000b',[['play','LauncherAuto','A Minecraft launcher generator, and my first business, at 15. More than 200 customers.','',1]]]];
+$('layers').innerHTML=Y.map(([y,d,t,k,p])=>`<section id="y${y}" style="--t:var(--${t});--d:${k}"><h2>${y}<small>${p.length} block${p.length>1?'s':''}</small></h2>${p.map(([b,n,x,u,o])=>`<${u?`a href="${u}"`:'div'} class="row"><span class="slot" data-b="${b}"></span><span class="tip${o?' own':''}"><b>${n}</b><span>${x}</span></span></${u?'a':'div'}>`).join('')}</section>`).join('');
+document.querySelectorAll('[data-b]').forEach(e=>e.append(ico(e.dataset.b)));
+const nav=[['about','planks','About me'],['y2026','grass','2026'],['y2025','tune','2025'],['y2024','books','2024'],['y2023','painting','2023'],['y2020','play','2020'],['email','mail','Email']];
+$('bar').innerHTML=nav.map(([h,,l])=>`<a href="#${h}" aria-label="${l}" title="${l}"></a>`).join('');[...$('bar').children].forEach((a,i)=>a.append(ico(nav[i][1])));
+$('splash').textContent=pick(['Since age 11!','Now with bugs fixed!','100% code textures!',"Made in Plateau d'Assy!",'Also try Unblur!']);
+// Logo: bitmap letters filled with stone, with a darker extrusion.
+{const L={C:['####','#...','#...','#...','####'],O:['####','#..#','#..#','#..#','####'],R:['####','#..#','###.','#.##','#..#'],E:['####','#...','###.','#...','####'],N:['#..#','##.#','#.##','#..#','#..#'],T:['###','.#.','.#.','.#.','.#.'],I:['#','#','#','#','#']},x=$('logo').getContext('2d');let X=8;const cells=[];for(const c of'CORENTIN'){L[c].forEach((row,j)=>[...row].forEach((v,i)=>v=='#'&&cells.push([X+i*8,4+j*8])));X+=(L[c][0].length+1)*8}
+cells.forEach(([a,b])=>{x.fillStyle='#000';x.fillRect(a-2,b-2,12,20)});cells.forEach(([a,b])=>{x.fillStyle='#22325c';x.fillRect(a,b+7,8,8)});cells.forEach(([a,b])=>{x.drawImage(T.stone,a%16,(b-4)%16,8,8,a,b,8,8);x.fillStyle='#8fb4ea99';x.fillRect(a,b,8,8);if(!cells.some(([p,q])=>p==a&&q==b-8)){x.fillStyle='#fff';x.fillRect(a,b,8,3);x.fillRect(a+(a*3+b)%6,b+3,2,2)}})}
+// Title landscape: far snowy mountains, then grass, trees and flowers.
+const draw=()=>{const c=$('scene'),z=innerWidth<600?2.5:3,w=c.width=Math.ceil(c.clientWidth/z),h=c.height=Math.ceil(c.clientHeight/z),x=c.getContext('2d'),n=Math.ceil(w/16)+1,M=i=>Math.round(3.4*Math.abs(Math.sin(i*.21+.6))+1.8*Math.abs(Math.sin(i*.47))+1),put=(t,i,y)=>x.drawImage(T[t],i*16,y);
+let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2b4275');g.addColorStop(1,'#f6c39a');x.fillStyle=g;x.fillRect(0,0,w,h);
+x.fillStyle='#ffcf4a44';x.fillRect(w*.8-6,h*.1-6,40,40);x.fillStyle='#ffcf4a';x.fillRect(w*.8,h*.1,28,28);
+s=11;x.fillStyle='#ffe3d0b0';for(let i=0;i<w/60;i++){const a=(r()*w/8|0)*8,b=(h*.06+r()*h*.22|0)>>3<<3;for(let k=0;k<5;k++)x.fillRect(a+k*8,b+(k%2)*8,24+(r()*3|0)*8,8)}
+for(let i=0;i<n;i++){const m=M(i);for(let k=0;k<m+4;k++)put(k>=m+2?'snow':'stone',i,h-(k+1)*16)}
+x.fillStyle='#8f93b8a0';x.globalCompositeOperation='source-atop';for(let i=0;i<n;i++){const m=4+M(i);x.fillRect(i*16,h-m*16,16,m*16)}
+x.globalCompositeOperation='source-over';s=5;const H=[...Array(n)].map((_,i)=>4+Math.round(1.4*Math.sin(i*.45)+Math.sin(i*.17+2)));
+H.forEach((m,i)=>{if(i%7==3&&i<n-1){const y=h-m*16;for(let k=1;k<5;k++)put('log',i,y-k*16);for(let a=-2;a<3;a++)for(let b=3;b<5;b++)put('leaves',i+a,y-b*16);for(let a=-1;a<2;a++)put('leaves',i+a,y-80);put('leaves',i,y-96)}});
+H.forEach((m,i)=>{for(let k=0;k<m;k++)put(k==m-1?'grass':'dirt',i,h-(k+1)*16);if(i%7!=3&&r()<.3){const y=h-m*16;x.fillStyle='#3c7a1e';x.fillRect(i*16+7,y-6,2,6);x.fillStyle=pick(['#fff','#f3efe2']);x.fillRect(i*16+5,y-10,6,4)}})};
+draw();let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;draw()}});
+const rows=[...document.querySelectorAll('.row')],xp=$('xp').firstChild,links=[...$('bar').children],secs=nav.map(([h])=>$(h)),hud=()=>{const m=document.documentElement.scrollHeight-innerHeight;xp.style.width=Math.min(100,scrollY/m*100)+'%';$('lvl').textContent=rows.filter(e=>e.getBoundingClientRect().top<innerHeight*.75).length;let k=-1;secs.forEach((e,i)=>{if(e.getBoundingClientRect().top<innerHeight*.5)k=i});links.forEach((a,i)=>a.classList.toggle('on',i==k))};
+addEventListener('scroll',hud,{passive:true});hud()
+}</script>
+<script>{
+// Original sound effects, synthesised with Web Audio. No game audio is used: the music is C418's own Bandcamp player.
+const $=i=>document.getElementById(i),R=(a,b)=>a+Math.random()*(b-a),hz=m=>440*2**((m-69)/12),
+V={master:80,blocks:60,ambient:60,interface:55},NAMES={master:'Master volume',blocks:'Blocks',ambient:'Ambience',interface:'Interface'};
+let on=true,ac,bus={},inp={},send={},buf,wind,drone,zone=0,nextAmb=0,best=0,done=false,walked=0,lastY=scrollY,lastStep=0,noteN=0;
+try{const s=JSON.parse(localStorage.getItem('sound'))||{};for(const k in V)if(s[k]>=0&&s[k]<=100)V[k]=+s[k];on=s.on!==false}catch{}
+const save=()=>{try{localStorage.setItem('sound',JSON.stringify({...V,on}))}catch{}},live=()=>on&&ac&&ac.state=='running',
+gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g},
+filt=(type,f,Q,to)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=Q;b.connect(to);return b},
+env=(t,peak,att,dur,to)=>{const g=gain(0,to);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(1e-4,t+att+dur);return g},
+osc=(type,f,t,dur,to,f2)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);o.connect(to);o.start(t);o.stop(t+dur+.1)},
+hiss=(t,dur,peak,f,Q,to)=>{const n=ac.createBufferSource();n.buffer=buf;n.connect(filt('bandpass',f,Q,env(t,peak,.004,dur,to)));n.start(t,R(0,1.5),dur+.1)},
+vols=()=>{if(ac)for(const k in V)bus[k].gain.setTargetAtTime((V[k]/100)**1.6,ac.currentTime,.03)},
+place=()=>{if(!ac)return;const t=ac.currentTime;wind.gain.setTargetAtTime(zone<1?.11:.02,t,1.2);drone.gain.setTargetAtTime(zone<2?0:.02+zone*.008,t,2);send.blocks.gain.setTargetAtTime(zone*.09,t,.5)},
+boot=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();const sr=ac.sampleRate,c=ac.createDynamicsCompressor();c.connect(ac.destination);bus.master=gain(0,gain(2.2,c));
+buf=ac.createBuffer(1,sr*2,sr);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R(-1,1);
+const ir=ac.createBuffer(2,sr*3,sr);for(let ch=0;ch<2;ch++){const e=ir.getChannelData(ch);let y=0;for(let i=0;i<e.length;i++){y+=.35*(R(-1,1)-y);e[i]=y*(1-i/e.length)**3}}
+for(const[k,w]of[['blocks',0],['ambient',.8],['interface',.1]]){bus[k]=gain(0,bus.master);inp[k]=gain(k=='ambient'?2:1,bus[k]);const v=ac.createConvolver();v.buffer=ir;v.connect(bus[k]);send[k]=gain(w,v);inp[k].connect(send[k])}
+wind=gain(0,inp.ambient);const n=ac.createBufferSource(),swell=gain(.7,wind),lfo=ac.createOscillator();n.buffer=buf;n.loop=true;n.connect(filt('lowpass',420,.4,swell));n.start();lfo.frequency.value=.08;lfo.connect(gain(.3,swell.gain));lfo.start();
+drone=gain(0,inp.ambient);for(const f of[55,82.7]){const o=ac.createOscillator();o.frequency.value=f;o.connect(drone);o.start()}
+nextAmb=ac.currentTime+3;vols();place()},
+// Instruments
+piano=(m,t,v)=>{const k=Math.min(1.3,60/m),lp=filt('lowpass',800+v*2600,.3,inp.blocks);[[1,1,4.5],[2,.3,2.6],[3,.1,1.4],[4.02,.05,.7]].forEach(([h,g,d])=>osc('sine',hz(m)*h,t,d*k,env(t,g*v*.3,.007,d*k,lp)));hiss(t,.03,.02*v,1500,.7,lp)},
+bell=(f,t,v,to)=>{osc('sine',f,t,.5,env(t,v,.003,.5,to));osc('sine',f*2.76,t,.2,env(t,v*.3,.002,.2,to))},
+amb=t=>{const to=inp.ambient;if(zone<1){const f=R(2300,3600);for(let i=0,n=R(2,6)|0;i<n;i++)osc('sine',f*R(.92,1.1),t+i*.13,.08,env(t+i*.13,.035,.015,.08,to),f*R(1.1,1.3));return R(4,10)}
+if(zone<3||Math.random()<.6){const f=R(700,1100);osc('sine',f,t,.07,env(t,.12,.003,.09,to),f*1.7);return R(4,9)}
+const f=R(70,130);for(const k of[1,1.06,1.5])osc('triangle',f*k,t,4,env(t,.07,1.6,2.6,to),f*k*R(.7,1.2));return R(9,18)},
+// Block sounds: [filter Hz, Q, grain length, level, thump Hz]
+MAT={grass:[950,.6,.09,.5,0],dirt:[520,.7,.09,.7,95],stone:[1900,1,.05,.5,150],wood:[430,2.6,.07,1,190],sand:[2700,.4,.11,.32,0],wool:[360,.5,.09,.6,0],metal:[2300,5,.09,.7,420],glass:[4200,3,.04,.35,0]},
+OF={mail:'wool',time:'sand',chat:'grass',pause:'glass',heat:'metal',wake:'sand',round:'stone',cloth:'wool',code:'stone',key:'metal',play:'grass'},
+hit=(m,v,big)=>{if(!live())return;const[f,Q,d,l,th]=MAT[m],t=ac.currentTime,to=inp.blocks,p=R(.85,1.15)*(big?.8:1);for(let i=0;i<(big?5:2);i++)hiss(t+i*R(.018,.04),d*(big?1.8:1),l*v*(1-i*.15),f*p*R(.8,1.25),Q,to);
+if(th)osc('sine',th*p*1.5,t,.08,env(t,v*.35,.003,.08,to),th*p*.7);if(m=='glass')for(let i=0;i<(big?6:1);i++)bell(R(2200,5200),t+i*R(.01,.05),.05*v,to)},
+tap=()=>{if(!live())return;const t=ac.currentTime;osc('sine',900,t,.04,env(t,.3,.002,.05,inp.interface),420);hiss(t,.02,.25,2600,1,inp.interface)},
+ground=()=>zone<0?'grass':zone<2?'dirt':'stone',
+label=()=>{const s='Sound: '+(on?'on':'off');$('mute').textContent=$('toggle').textContent=s},
+wake=()=>{if(!on||document.hidden)return;if(!ac)boot();if(ac.state!='running')ac.resume().catch(()=>{})},
+flip=()=>{on=!on;save();label();if(on)wake();else if(ac)ac.suspend()};
+$('vols').innerHTML=Object.keys(V).map(k=>`<label class="vol"><input type="range" min="0" max="100" value="${V[k]}" data-k="${k}"><span></span></label>`).join('');
+$('vols').querySelectorAll('input').forEach(e=>{const show=()=>e.nextSibling.textContent=NAMES[e.dataset.k]+': '+(+e.value?e.value+'%':'off');show();e.oninput=()=>{V[e.dataset.k]=+e.value;show();vols();save()};e.onchange=tap});
+label();$('open').onclick=()=>{if(!$('players').firstChild)$('players').innerHTML=[['Volume Alpha',1349219244],['Volume Beta',551760206]].map(([n,a])=>`<iframe title="Minecraft ${n} by C418, Bandcamp player" src="https://bandcamp.com/EmbeddedPlayer/album=${a}/size=large/bgcol=333333/linkcol=ffffff/tracklist=false/artwork=small/transparent=true/"></iframe>`).join('');$('opts').showModal()};$('done').onclick=()=>$('opts').close();$('mute').onclick=$('toggle').onclick=flip;
+// Browsers only allow sound after a click, tap or key press.
+for(const e of['pointerdown','pointerup','keydown'])addEventListener(e,ev=>{if(!ev.target.closest?.('#mute,#toggle'))wake()},{capture:true});
+addEventListener('click',e=>{if(e.target.closest('.btn,#bar a,#mute'))tap()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():wake()});
+document.querySelectorAll('.row').forEach(e=>{const b=e.querySelector('[data-b]').dataset.b,m=OF[b]||'wood';e.addEventListener('pointerenter',v=>{if(v.pointerType!='mouse'||!live())return;b=='tune'?piano([65,69,72,76,77,81][noteN++%6],ac.currentTime,.8):hit(m,.5)});e.addEventListener('pointerdown',()=>hit(m,.9,1))});
+const secs=['about','y2026','y2025','y2024','y2023','y2020','email'].map($);
+const where=()=>{let z=-1;secs.forEach((e,i)=>{if(e.getBoundingClientRect().top<innerHeight*.5)z=i});const moved=z!=zone;zone=z;if(moved)place();return moved};where();
+addEventListener('scroll',()=>{const now=performance.now(),l=+$('lvl').textContent;walked+=Math.abs(scrollY-lastY);lastY=scrollY;if(where())hit(ground(),.6,1);else if(walked>200&&now-lastStep>190){walked=0;lastStep=now;hit(ground(),.28)}
+if(l>best){best=l;if(live())bell(R(1500,2100),ac.currentTime,.12,inp.interface)}
+if(!done&&live()&&scrollY+innerHeight>document.documentElement.scrollHeight-4){done=true;[72,76,79,83,88].forEach((m,i)=>bell(hz(m),ac.currentTime+i*.09,.14,inp.interface))}},{passive:true});
+setInterval(()=>{if(!live())return;const t=ac.currentTime;if(t>nextAmb)nextAmb=t+amb(t)},200)
+}</script></body></html>
